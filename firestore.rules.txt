@@ -67,6 +67,13 @@ service cloud.firestore {
       allow update, delete: if request.auth != null;
     }
 
+    // Customer Grouping (tab Database → Grouping): rekod pembelian untuk follow up stok habis
+    match /customerGrouping/{docId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null;
+    }
+
     // Wabot webhook data is written by Firebase Admin (server-side).
     // Logged-in CRM users can read it, but browser clients cannot forge/write events.
     match /wabotEvents/{eventId} {
