@@ -1,7 +1,7 @@
 /* Customer Grouping — rekaan v2 (live dashboard) */
 #view-grouping{--g-surface:#fff;--g-soft:#f6fbf9;--g-ink:#12322c;--g-muted:#64807a;--g-line:#e0ebe7;--g-accent:#008f79;--g-accent2:#00b894;--g-chip:#f0f4f3;--g-field:#fbfdfc;color:var(--g-ink);font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
 :root:not([data-theme="light"]) #view-grouping{--g-surface:#14221f;--g-soft:#182925;--g-ink:#e6f2ee;--g-muted:#8fa9a2;--g-line:#26403a;--g-chip:#1d302b;--g-field:#111c19}
-#view-grouping .g-wrap{display:grid;gap:18px;padding-bottom:30px}
+#view-grouping .g-wrap{display:grid;gap:18px;padding-bottom:30px;padding-top:58px}
 #view-grouping .g-wrap>*,#view-grouping .g-two>*{min-width:0}
 #view-grouping .g-card{background:var(--g-surface);border:1px solid var(--g-line);border-radius:22px;padding:22px;box-shadow:0 1px 0 rgba(10,58,50,.03),0 10px 30px -18px rgba(10,58,50,.25)}
 #view-grouping .g-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
@@ -17,7 +17,7 @@
 #view-grouping .g-live{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8ff0d4;background:rgba(143,240,212,.1);border:1px solid rgba(143,240,212,.25);padding:6px 11px;border-radius:999px}
 #view-grouping .g-dot{width:8px;height:8px;border-radius:50%;background:#34f5bd;box-shadow:0 0 0 0 rgba(52,245,189,.7);animation:gPulse 1.8s infinite}
 @keyframes gPulse{70%{box-shadow:0 0 0 9px rgba(52,245,189,0)}100%{box-shadow:0 0 0 0 rgba(52,245,189,0)}}
-#view-grouping .g-hero h2{margin:14px 0 6px;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-1px;line-height:1.05;color:#fff}
+#view-grouping .g-hero h2{-webkit-text-fill-color:#fff!important;background:none!important;color:#fff!important;margin:14px 0 6px;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-1px;line-height:1.05;color:#fff}
 #view-grouping .g-hero p{margin:0;color:#b5dcd1;font-size:14px;max-width:520px;line-height:1.55}
 #view-grouping .g-flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
 #view-grouping .g-flow span{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#d6f3ea}
