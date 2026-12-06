@@ -1761,8 +1761,7 @@ function filteredEntries() {
     if (from && en.tarikh < from) return false;
     if (to && en.tarikh > to) return false;
     if (staff && en.staffId !== staff) return false;
-    if (kategori===ALL_STAFF_LEADS_KEY && !STAFF_LEADS_PROJECTS.includes(en.kategori)) return false;
-    if (kategori && kategori!==ALL_STAFF_LEADS_KEY && en.kategori !== kategori) return false;
+    if (!dashKatMatch(kategori, en.kategori)) return false;
     return true;
   });
 }
@@ -1789,6 +1788,14 @@ const STAFF_LEADS_PROJECTS = [
   'Projek Leads Nadia'
 ];
 const ALL_STAFF_LEADS_KEY = '__ALL_STAFF_LEADS__';
+// V8 — pilihan Projek berbilang (Dashboard). '__MULTI__' = gunakan senarai window.dashKatSel
+const DASH_MULTI_KEY = '__MULTI__';
+window.dashKatSel = window.dashKatSel || [];
+function dashKatMatch(sel, k) {
+  if (sel === DASH_MULTI_KEY) return window.dashKatSel.includes(k);
+  if (sel === ALL_STAFF_LEADS_KEY) return STAFF_LEADS_PROJECTS.includes(k);
+  return !sel || k === sel;
+}
 
 const DASH_TARGETS_BY_KATEGORI = {
   'Projek Leads Ikhtiar (NaimFani)': {
@@ -1865,8 +1872,7 @@ function dashScopedRowsForDate(date, kategoriOverride) {
   return allEntries.filter(en => {
     if (en.tarikh !== date) return false;
     if (staff && en.staffId !== staff) return false;
-    if (kategori===ALL_STAFF_LEADS_KEY && !STAFF_LEADS_PROJECTS.includes(en.kategori)) return false;
-    if (kategori && kategori!==ALL_STAFF_LEADS_KEY && en.kategori !== kategori) return false;
+    if (!dashKatMatch(kategori, en.kategori)) return false;
     return true;
   });
 }
@@ -1956,15 +1962,14 @@ function renderProjectTrends() {
     'Database WS/Lead':'Database WS/Lead'
   };
 
-  const trendKey = selectedKategori===ALL_STAFF_LEADS_KEY ? 'semua-projek-leads-staff' : (selectedKategori ? normalizeLoose(selectedKategori) || 'selected' : 'semua-projek');
-  const trendLabel = selectedKategori===ALL_STAFF_LEADS_KEY ? 'Semua Projek Leads Staff' : (selectedKategori ? (projectLabelMap[selectedKategori] || selectedKategori) : 'Semua Projek');
+  const trendKey = selectedKategori===DASH_MULTI_KEY ? 'multi-'+window.dashKatSel.length : selectedKategori===ALL_STAFF_LEADS_KEY ? 'semua-projek-leads-staff' : (selectedKategori ? normalizeLoose(selectedKategori) || 'selected' : 'semua-projek');
+  const trendLabel = selectedKategori===DASH_MULTI_KEY ? window.dashKatSel.length+' projek dipilih' : selectedKategori===ALL_STAFF_LEADS_KEY ? 'Semua Projek Leads Staff' : (selectedKategori ? (projectLabelMap[selectedKategori] || selectedKategori) : 'Semua Projek');
 
   const rows = allEntries.filter(en => {
     if (from && en.tarikh < from) return false;
     if (to && en.tarikh > to) return false;
     if (staff && en.staffId !== staff) return false;
-    if (selectedKategori===ALL_STAFF_LEADS_KEY && !STAFF_LEADS_PROJECTS.includes(en.kategori)) return false;
-    if (selectedKategori && selectedKategori!==ALL_STAFF_LEADS_KEY && en.kategori !== selectedKategori) return false;
+    if (!dashKatMatch(selectedKategori, en.kategori)) return false;
     return true;
   });
 
@@ -2193,7 +2198,7 @@ function renderDashboard() {
     if(f&&t){let days=Math.round((new Date(t+'T00:00:00')-new Date(f+'T00:00:00'))/86400000)+1;
       let pf=dashDateShift(f,-days),pt=dashDateShift(f,-1);
       let staff=document.getElementById('filter-staff')?.value,cat=document.getElementById('filter-kategori')?.value;
-      let prev=allEntries.filter(x=>x.tarikh>=pf&&x.tarikh<=pt&&(!staff||staff==='all'||x.staffName===staff)&&(!cat||cat==='all'||x.kategori===cat));
+      let prev=allEntries.filter(x=>x.tarikh>=pf&&x.tarikh<=pt&&(!staff||staff==='all'||x.staffName===staff)&&(!cat||cat==='all'||dashKatMatch(cat,x.kategori)));
       let pm=dashMetrics(prev);
       let b=document.getElementById('crm-period-compare');if(!b){b=document.createElement('div');b.id='crm-period-compare';b.className='crm-period-compare';document.getElementById('stat-sales')?.closest('.card, .stat-card, .kpi-card')?.parentElement?.insertAdjacentElement('beforebegin',b)}
       if(b)b.innerHTML=[['Sales',m.sales,pm.sales,'RM'],['ROI',m.roi,pm.roi,'x'],['ROAS',m.roas,pm.roas,'x'],['Conversion',m.conversion,pm.conversion,'%']].map(([n,v,p,u])=>{let d=p?(v-p)/Math.abs(p)*100:null;return `<div><small>${n} vs tempoh sebelumnya</small><strong>${u==='RM'?'RM ':''}${Number(v).toFixed(2)}${u==='RM'?'':u}</strong><span class="${d===null?'neutral':d>=0?'up':'down'}">${d===null?'Tiada baseline':(d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%'}</span></div>`}).join('');
