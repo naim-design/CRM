@@ -168,6 +168,30 @@
 :is(#view-grouping,#view-buyercrm) .g-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--g-accent) 9%,var(--g-surface));border:1px solid color-mix(in srgb,var(--g-accent) 30%,transparent);font-size:13px}
 :is(#view-grouping,#view-buyercrm) .g-filter[hidden]{display:none}
 :is(#view-grouping,#view-buyercrm) .g-filter b{color:var(--g-accent)}
+/* buyer crm */
+:is(#view-grouping,#view-buyercrm) .g-sub{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--g-ink)}
+:is(#view-grouping,#view-buyercrm) .g-pack{min-width:0}
+:is(#view-grouping,#view-buyercrm) .g-pack td{padding:9px 12px;font-size:12.5px}
+:is(#view-grouping,#view-buyercrm) .g-pack th.r,:is(#view-grouping,#view-buyercrm) .g-pack td.r{text-align:right;white-space:nowrap}
+:is(#view-grouping,#view-buyercrm) .g-pk{font-weight:600;line-height:1.35}
+:is(#view-grouping,#view-buyercrm) .g-pk .b{height:5px;border-radius:9px;background:var(--g-chip);margin-top:5px;overflow:hidden}
+:is(#view-grouping,#view-buyercrm) .g-pk .b i{display:block;height:100%;background:var(--g-accent);border-radius:9px}
+:is(#view-grouping,#view-buyercrm) .g-rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+:is(#view-grouping,#view-buyercrm) .g-rstats div{border:1px solid var(--g-line);border-radius:14px;padding:12px 14px;background:var(--g-soft)}
+:is(#view-grouping,#view-buyercrm) .g-rstats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.6px;color:var(--g-ink)}
+:is(#view-grouping,#view-buyercrm) .g-rstats span{font-size:11.5px;color:var(--g-muted)}
+:is(#view-grouping,#view-buyercrm) .g-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px}
+:is(#view-grouping,#view-buyercrm) .g-chips .lbl{font-size:12px;font-weight:700;color:var(--g-muted);margin-right:2px}
+:is(#view-grouping,#view-buyercrm) .g-chip{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;border:1px solid var(--g-line);background:var(--g-surface);color:var(--g-ink);display:inline-flex;gap:6px;align-items:center}
+:is(#view-grouping,#view-buyercrm) .g-chip:before{content:'';width:14px;height:14px;border-radius:5px;border:1.5px solid var(--g-muted);box-sizing:border-box}
+:is(#view-grouping,#view-buyercrm) .g-chip.on{background:color-mix(in srgb,var(--g-accent) 12%,var(--g-surface));border-color:var(--g-accent);color:var(--g-accent)}
+:is(#view-grouping,#view-buyercrm) .g-chip.on:before{background:var(--g-accent);border-color:var(--g-accent);box-shadow:inset 0 0 0 2.5px var(--g-surface)}
+:is(#view-grouping,#view-buyercrm) .g-chip small{font-weight:600;color:var(--g-muted)}
+:is(#view-grouping,#view-buyercrm) .g-sep{width:1px;height:22px;background:var(--g-line);margin:0 4px}
+:is(#view-grouping,#view-buyercrm) .g-hist{font-size:11.5px;color:var(--g-muted);margin-top:3px;font-family:inherit}
+:is(#view-grouping,#view-buyercrm) .cell-who b span.g-rep{font-family:inherit;display:inline-block;vertical-align:1px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b3fd1;margin-left:4px}
+:root:not([data-theme="light"]) :is(#view-grouping,#view-buyercrm) .cell-who b span.g-rep{background:#2d2552;color:#c4b5fd}
+@media(max-width:900px){:is(#view-grouping,#view-buyercrm) .g-rstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){:is(#view-grouping,#view-buyercrm) .g-hero{grid-template-columns:1fr}:is(#view-grouping,#view-buyercrm) .g-ring-wrap{justify-content:flex-start}:is(#view-grouping,#view-buyercrm) .g-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#view-grouping,#view-buyercrm) .g-two{grid-template-columns:1fr}:is(#view-grouping,#view-buyercrm) .g-tools{grid-template-columns:1fr 1fr}:is(#view-grouping,#view-buyercrm) .g-tools .g-input{grid-column:span 2}}
 @media(max-width:520px){:is(#view-grouping,#view-buyercrm) .g-hero{padding:22px 18px 36px;border-radius:20px}:is(#view-grouping,#view-buyercrm) .g-ring{width:140px;height:140px}:is(#view-grouping,#view-buyercrm) .g-ring .val strong{font-size:36px}:is(#view-grouping,#view-buyercrm) .g-form{grid-template-columns:1fr}:is(#view-grouping,#view-buyercrm) .g-kpi strong{font-size:28px}:is(#view-grouping,#view-buyercrm) .g-card{padding:16px;border-radius:18px}:is(#view-grouping,#view-buyercrm) .g-tools .g-btn{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){:is(#view-grouping,#view-buyercrm) *{animation:none!important;transition:none!important}}
