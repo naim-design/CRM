@@ -1,0 +1,79 @@
+/* Shopee Live — gaya tambahan (asas daripada grouping.css) */
+#view-shopeelive .spl-ranges{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+#view-shopeelive .spl-ranges button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#d6f3ea;transition:background .15s}
+#view-shopeelive .spl-ranges button:hover{background:rgba(255,255,255,.16)}
+#view-shopeelive .spl-ranges button.on{background:#f5c04a;border-color:#f5c04a;color:#3b2a00}
+#view-shopeelive .spl-custom{display:flex;gap:8px;align-items:center;margin-top:10px;color:#86bfb0}
+#view-shopeelive .spl-custom[hidden]{display:none}
+#view-shopeelive .spl-custom input{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:8px 10px;font:inherit;color-scheme:dark}
+#view-shopeelive .spl-hero-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#view-shopeelive .spl-big{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#view-shopeelive .spl-big small{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#9fd8c8}
+#view-shopeelive .spl-big strong{font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-1px;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-shopeelive .spl-big span{font-size:12px;color:#b5dcd1}
+#view-shopeelive .spl-big.alt strong{color:#f5c04a}
+#view-shopeelive .spl-copy{all:unset;cursor:pointer;margin-top:8px;font-size:11.5px;font-weight:800;text-align:center;padding:8px 10px;border-radius:10px;background:#34f5bd;color:#073b31}
+#view-shopeelive .spl-copy:hover{filter:brightness(1.08)}
+#view-shopeelive .spl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-shopeelive .spl-kpi{--k:#008f79;position:relative;overflow:hidden;background:var(--g-surface);border:1px solid var(--g-line);border-radius:18px;padding:16px;transition:transform .18s,box-shadow .18s}
+#view-shopeelive .spl-kpi:hover{transform:translateY(-2px);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--k) 70%,transparent)}
+#view-shopeelive .spl-kpi:after{content:'';position:absolute;right:-30px;top:-30px;width:105px;height:105px;border-radius:50%;background:color-mix(in srgb,var(--k) 10%,transparent);pointer-events:none}
+#view-shopeelive .spl-kpi .lb{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--g-muted)}
+#view-shopeelive .spl-kpi .lb:before{content:'';width:10px;height:10px;border-radius:4px;background:var(--k);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 16%,transparent)}
+#view-shopeelive .spl-kpi .vl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 0 4px}
+#view-shopeelive .spl-kpi strong{font-size:clamp(22px,2.2vw,30px);font-weight:800;letter-spacing:-1px;color:var(--g-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-shopeelive .spl-kpi small{font-size:11.5px;color:var(--g-muted)}
+#view-shopeelive .spl-d{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+#view-shopeelive .spl-d.up{background:#dcfce7;color:#15803d}
+#view-shopeelive .spl-d.down{background:#fee2e2;color:#b91c1c}
+#view-shopeelive .spl-legend{display:flex;gap:14px;font-size:12px;color:var(--g-muted);font-weight:700}
+#view-shopeelive .spl-legend span:before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+#view-shopeelive .spl-legend .s:before{background:linear-gradient(180deg,#00b894,#008f79)}
+#view-shopeelive .spl-legend .c:before{height:3px;border-radius:2px;background:#e11d48;vertical-align:3px}
+#view-shopeelive .spl-chart-wrap{position:relative;height:270px}
+#view-shopeelive .spl-chart{position:absolute;inset:0;width:100%;height:100%}
+#view-shopeelive .spl-grid{stroke:var(--g-line);stroke-width:1}
+#view-shopeelive .spl-ax{fill:var(--g-muted);font-size:11px;font-family:inherit}
+#view-shopeelive .spl-bar{fill:#00a884;transition:fill .15s}
+#view-shopeelive .spl-bar:hover{fill:#007a66}
+#view-shopeelive .spl-line{stroke:#e11d48;stroke-width:2.5;stroke-linejoin:round}
+#view-shopeelive .spl-dot{fill:var(--g-surface);stroke:#e11d48;stroke-width:2}
+#view-shopeelive .spl-mini{min-width:0}
+#view-shopeelive .spl-mini td,#view-shopeelive .spl-mini th{padding:9px 11px;font-size:12.5px}
+#view-shopeelive .g-table th.r,#view-shopeelive .g-table td.r{text-align:right;white-space:nowrap}
+#view-shopeelive .g-table tr.best td{background:color-mix(in srgb,#f5c04a 14%,transparent)}
+#view-shopeelive .spl-tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#f5c04a;color:#3b2a00;margin-left:4px}
+#view-shopeelive .spl-prod{margin-bottom:10px}
+#view-shopeelive .spl-prod .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:5px}
+#view-shopeelive .spl-prod .t span{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+#view-shopeelive .spl-prod .t i{width:9px;height:9px;border-radius:3px}
+#view-shopeelive .spl-prod .t b{font-family:'IBM Plex Mono',monospace;font-size:12px}
+#view-shopeelive .spl-prod .b{height:7px;border-radius:9px;background:var(--g-chip);overflow:hidden}
+#view-shopeelive .spl-prod .b i{display:block;height:100%;border-radius:9px}
+#view-shopeelive .spl-note{font-size:11.5px;margin-top:8px}
+#view-shopeelive .spl-log{min-width:1050px}
+#view-shopeelive .spl-log td{vertical-align:top}
+#view-shopeelive .spl-log .muted{font-size:11.5px}
+#view-shopeelive .spl-chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin:0 4px 4px 0;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+#view-shopeelive .spl-roas{font-weight:800;padding:3px 8px;border-radius:8px}
+#view-shopeelive .spl-roas.good{background:#dcfce7;color:#15803d}
+#view-shopeelive .spl-roas.mid{background:#fef3c7;color:#92400e}
+#view-shopeelive .spl-roas.bad{background:#fee2e2;color:#b91c1c}
+#view-shopeelive .spl-log td.act{white-space:nowrap}
+#view-shopeelive .spl-log td.act .g-btn{margin-left:4px}
+#view-shopeelive .spl-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-shopeelive .spl-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--g-muted)}
+#view-shopeelive .spl-full{grid-column:1/-1}
+#view-shopeelive .spl-wide{grid-column:span 3}
+#view-shopeelive .spl-lbl{display:block;font-size:12px;font-weight:700;color:var(--g-muted);margin-bottom:6px}
+#view-shopeelive .spl-picks{display:flex;flex-wrap:wrap;gap:8px}
+#view-shopeelive .spl-pick{display:inline-flex!important;align-items:center;gap:7px;cursor:pointer;font-size:12.5px!important;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid var(--g-line);background:var(--g-surface);color:var(--g-ink)!important}
+#view-shopeelive .spl-pick input{accent-color:var(--g-accent);width:15px;height:15px;margin:0}
+#view-shopeelive .spl-pick.on{border-color:var(--g-accent);background:color-mix(in srgb,var(--g-accent) 10%,var(--g-surface));color:var(--g-accent)!important}
+#view-shopeelive .spl-actions{display:flex;justify-content:flex-end;gap:10px}
+#view-shopeelive .spl-actions .g-btn.pri{min-width:180px;min-height:46px}
+#view-shopeelive .g-warn[hidden]{display:none}
+@media(max-width:1000px){#view-shopeelive .spl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#view-shopeelive .spl-form{grid-template-columns:repeat(2,minmax(0,1fr))}#view-shopeelive .spl-wide{grid-column:1/-1}}
+@media(max-width:560px){#view-shopeelive .spl-hero-side{grid-template-columns:1fr}#view-shopeelive .spl-form{grid-template-columns:1fr}#view-shopeelive .spl-chart-wrap{height:220px}}
+#view-shopeelive [hidden]{display:none!important}
+@media(max-width:560px){#view-shopeelive .spl-kpi .vl{flex-wrap:wrap;gap:4px}#view-shopeelive .spl-kpi{padding:13px}#view-shopeelive .spl-kpi strong{font-size:22px}}
