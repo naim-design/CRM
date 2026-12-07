@@ -156,7 +156,7 @@
     const btn = $('save'); btn.disabled = true;
     try {
       if (editing) { await db.collection(COL).doc(editing).update({ ...r, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); toast2('Sesi dikemas kini ✓'); }
-      else { await db.collection(COL).add({ ...r, createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: (window.auth && auth.currentUser && auth.currentUser.email) || '' }); toast2('Sesi live disimpan ✓'); }
+      else { await db.collection(COL).add({ ...r, createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.email) || '' }); toast2('Sesi live disimpan ✓'); }
       resetForm();
     } catch (err) { toast2(/permission|insufficient/i.test(err.message) ? 'Gagal simpan: tambah rule shopeeLive dalam Firebase Rules.' : 'Gagal simpan: ' + err.message, true); }
     finally { btn.disabled = false; }
@@ -184,7 +184,7 @@
   /* ---------- data ---------- */
   function start() {
     if (unsub) return;
-    if (!(window.auth && auth.currentUser)) { loadError = 'Sila log masuk semula.'; render(); return; }
+    if (!(typeof auth !== 'undefined' && auth && auth.currentUser)) { loadError = 'Sila log masuk semula.'; render(); return; }
     unsub = db.collection(COL).onSnapshot(s => { loadError = ''; lastSync = new Date(); rows = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.docType === TYPE); hostList(); render(); },
       e => { loadError = /permission|insufficient/i.test(e.message) ? 'Firestore tolak akses ke koleksi shopeeLive. Tambah rule shopeeLive dalam Firebase Console → Firestore → Rules, kemudian Publish.' : 'Gagal baca data: ' + e.message; unsub = null; render(); });
   }
