@@ -17,6 +17,10 @@
     {
       "path": "/api/murpati/daily-sheet-sync",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/zernio?action=sync",
+      "schedule": "20 2 * * *"
     }
   ]
 }

@@ -8810,6 +8810,17 @@ function lhpCTA(){return {...LHP_DEFAULT_CTA,...(lhpSharedCTA||{})}}
 function lhpLoadCTA(){let c=lhpCTA();document.querySelectorAll('[data-lhp-cta]').forEach(x=>x.value=c[x.dataset.lhpCta]||'')}
 function lhpFinalCopy(row,p){let c=lhpCTA()[p]||'';return [row.copy||'',c].filter(Boolean).join('\n\n')}
 function lhpStatus(row,p){return row.statuses?.[p]||'Belum Post'}
+// V180: Telegram autopost melalui Zernio (server: /api/zernio). Kunci API kekal di Vercel.
+function lhpTodayMYT(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
+async function lhpZernio(action,postingId){const u=auth.currentUser;if(!u)throw new Error('Sila login dahulu');const token=await u.getIdToken();const r=await fetch('/api/zernio?action='+action,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({postingId})});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j}
+function lhpZTime(iso){return iso?new Date(iso).toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
+function lhpZernioLabel(row){const z=row.zernio?.telegram;if(!z)return '';const t=lhpZTime(z.scheduledFor);
+ if(z.status==='scheduled')return `<div class="lhp-zernio sched">⏰ Auto-post Zernio: ${lhpEsc(t)}${z.hasImage===false?' · tanpa gambar':''}</div>`;
+ if(z.status==='published')return `<div class="lhp-zernio ok">✅ Dipost oleh Zernio ${lhpEsc(t)}</div>`;
+ if(z.status==='error')return `<div class="lhp-zernio err">⚠️ Zernio gagal: ${lhpEsc(z.error||'')}</div>`;
+ if(z.status==='skipped')return `<div class="lhp-zernio muted">Zernio: ${lhpEsc(z.error||'tidak dijadualkan')}</div>`;
+ if(z.status==='cancelled')return `<div class="lhp-zernio muted">Zernio: jadual dibatalkan</div>`;return ''}
+async function lhpZernioSchedule(id,quiet){try{const r=await lhpZernio('schedule',id);if(r.skipped){if(!quiet)toast('Zernio: '+r.skipped);return r}toast(r.status==='published'?'Telegram dipost sekarang melalui Zernio ✓':`Telegram dijadualkan Zernio · ${lhpZTime(r.scheduledFor)} ✓`);return r}catch(err){toast('Zernio gagal: '+err.message,true)}}
 function lhpRenderPending(){let b=lhp('lhp-preview');if(!b)return;b.innerHTML=lhpPending.map((x,i)=>`<div class="lhp-thumb"><img src="${x.dataUrl}"><button type="button" data-lhp-rm="${i}">×</button><small>${lhpEsc(x.name)}</small></div>`).join('')}
 lhp('lhp-images')?.addEventListener('change',async e=>{try{for(const f of [...(e.target.files||[])]){let dataUrl=await compressImageToBase64(f,1200,.72);if(dataUrl.length>850000)throw new Error('Gambar terlalu besar selepas compress');lhpPending.push({name:f.name,dataUrl})}lhpRenderPending()}catch(err){toast('Gagal proses gambar: '+err.message,true)}});
 lhp('lhp-preview')?.addEventListener('click',e=>{let b=e.target.closest('[data-lhp-rm]');if(!b)return;lhpPending.splice(+b.dataset.lhpRm,1);lhpRenderPending()});
@@ -8837,6 +8848,7 @@ lhp('lhp-form')?.addEventListener('submit',async e=>{
   else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();ref=await db.collection('posters').add(payload);id=ref.id}
   for(const m of lhpPending){await db.collection('posters').add({docType:'loveHormomSeedingMedia',postingId:id,name:m.name,dataUrl:m.dataUrl,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
   toast('Posting LOVE HORMOM disimpan ✓');lhpReset()
+  if(payload.date>=lhpTodayMYT()&&payload.statuses?.Telegram!=='Done Post')lhpZernioSchedule(id,true)
  }catch(err){toast('Gagal simpan Posting LOVE HORMOM: '+err.message,true)}
  finally{if(btn)btn.disabled=false}
 });
@@ -8864,7 +8876,8 @@ function lhpRender(){
   let platforms=LHP_PLATFORMS.map(p=>`<article class="lhp-platform-card ${lhpStatus(row,p)==='Done Post'?'lhp-done':'lhp-pending'}">
    <div class="lhp-platform-title"><b class="lhp-platform-name ${p.toLowerCase()}">${p}</b><span class="${lhpStatus(row,p)==='Done Post'?'done':'pending'}">${lhpStatus(row,p)}</span></div>
    <div class="lhp-copy-preview">${lhpEsc(lhpFinalCopy(row,p)).replace(/\n/g,'<br>')}</div>
-   <div class="lhp-platform-actions"><button type="button" data-lhp-copy="${row.id}" data-platform="${p}">Copy Ayat + CTA</button>
+   ${p==='Telegram'?lhpZernioLabel(row):''}
+   <div class="lhp-platform-actions"><button type="button" data-lhp-copy="${row.id}" data-platform="${p}">Copy Ayat + CTA</button>${p==='Telegram'&&lhpStatus(row,p)!=='Done Post'&&(row.date||'')>=lhpTodayMYT()?`<button type="button" class="lhp-zbtn" data-lhp-zernio="${row.id}">${row.zernio?.telegram?.status==='scheduled'?'Jadual semula':'Auto-post Zernio'}</button>`:''}
    <select data-lhp-status="${row.id}" data-platform="${p}"><option ${lhpStatus(row,p)==='Belum Post'?'selected':''}>Belum Post</option><option ${lhpStatus(row,p)==='Done Post'?'selected':''}>Done Post</option></select></div>
   </article>`).join('');
   return `<article class="lhp-post"><header><div><small>${lhpEsc(row.date||'')}</small><h3>${lhpEsc(row.title||'Untitled')}</h3><p>${lhpEsc(row.note||'')}</p></div><div class="lhp-master-actions"><button data-lhp-edit="${row.id}">Edit</button><button class="danger" data-lhp-delete="${row.id}">Padam</button></div></header>
@@ -8873,12 +8886,13 @@ function lhpRender(){
 }
 ['lhp-from','lhp-to'].forEach(id=>lhp(id)?.addEventListener('change',lhpRender));lhp('lhp-thismonth')?.addEventListener('click',()=>{lhpDateRange();lhpRender()});
 
-document.addEventListener('change',async e=>{let s=e.target.closest('[data-lhp-status]');if(!s)return;let row=lhpRows.find(x=>x.id===s.dataset.lhpStatus);if(!row)return;let statuses={...(row.statuses||{}),[s.dataset.platform]:s.value};try{await db.collection('posters').doc(row.id).update({statuses,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(`${s.dataset.platform}: ${s.value} ✓`)}catch(err){toast('Gagal update status: '+err.message,true)}});
+document.addEventListener('change',async e=>{let s=e.target.closest('[data-lhp-status]');if(!s)return;let row=lhpRows.find(x=>x.id===s.dataset.lhpStatus);if(!row)return;let statuses={...(row.statuses||{}),[s.dataset.platform]:s.value};try{await db.collection('posters').doc(row.id).update({statuses,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(`${s.dataset.platform}: ${s.value} ✓`);if(s.dataset.platform==='Telegram'&&s.value==='Done Post'&&row.zernio?.telegram?.status==='scheduled'){try{await lhpZernio('cancel',row.id);toast('Jadual Zernio dibatalkan supaya tak post berganda ✓')}catch(ze){toast('Done Post disimpan, tapi jadual Zernio gagal dibatalkan: '+ze.message,true)}}}catch(err){toast('Gagal update status: '+err.message,true)}});
 document.addEventListener('click',async e=>{
  let c=e.target.closest('[data-lhp-copy]');if(c){let row=lhpRows.find(x=>x.id===c.dataset.lhpCopy);if(!row)return;let txt=lhpFinalCopy(row,c.dataset.platform);try{await navigator.clipboard.writeText(txt);toast(`Copy ${c.dataset.platform} + CTA ✓`)}catch(err){toast('Tak dapat copy clipboard',true)}return}
  let d=e.target.closest('[data-lhp-download]');if(d){let m=lhpMedia.find(x=>x.id===d.dataset.lhpDownload);if(!m)return;let a=document.createElement('a');a.href=m.dataUrl;a.download=m.name||'LOVE HORMOM-poster.jpg';document.body.appendChild(a);a.click();a.remove();return}
  let ed=e.target.closest('[data-lhp-edit]');if(ed){let row=lhpRows.find(x=>x.id===ed.dataset.lhpEdit);if(!row)return;lhp('lhp-id').value=row.id;lhp('lhp-date').value=row.date||'';lhp('lhp-title').value=row.title||'';lhp('lhp-copy').value=row.copy||'';lhp('lhp-note').value=row.note||'';lhpPending=[];lhpRenderPending();lhp('view-lovehormomseeding').scrollIntoView({behavior:'smooth'});return}
- let del=e.target.closest('[data-lhp-delete]');if(del&&confirm('Padam posting LOVE HORMOM ini dan semua gambarnya?')){try{let batch=db.batch();lhpMedia.filter(m=>m.postingId===del.dataset.lhpDelete).forEach(m=>batch.delete(db.collection('posters').doc(m.id)));batch.delete(db.collection('posters').doc(del.dataset.lhpDelete));await batch.commit();toast('Posting dipadam ✓')}catch(err){toast('Gagal padam: '+err.message,true)}}
+ let zb=e.target.closest('[data-lhp-zernio]');if(zb){zb.disabled=true;await lhpZernioSchedule(zb.dataset.lhpZernio);zb.disabled=false;return}
+ let del=e.target.closest('[data-lhp-delete]');if(del&&confirm('Padam posting LOVE HORMOM ini dan semua gambarnya?')){try{const dr=lhpRows.find(x=>x.id===del.dataset.lhpDelete);if(dr?.zernio?.telegram?.status==='scheduled'){try{await lhpZernio('cancel',dr.id)}catch(ze){if(!confirm('Gagal batal jadual Zernio ('+ze.message+'). Teruskan padam? Post Telegram mungkin tetap keluar.'))return}}let batch=db.batch();lhpMedia.filter(m=>m.postingId===del.dataset.lhpDelete).forEach(m=>batch.delete(db.collection('posters').doc(m.id)));batch.delete(db.collection('posters').doc(del.dataset.lhpDelete));await batch.commit();toast('Posting dipadam ✓')}catch(err){toast('Gagal padam: '+err.message,true)}}
 });
 
 function lhpInit(){

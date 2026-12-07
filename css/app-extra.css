@@ -13835,3 +13835,6 @@ body.crm-sidebar-layout.crm-sidebar-hidden{
 
 
 .lhp-hero{background:linear-gradient(115deg,#f9e8ff,#e5c4f4)!important;border-color:#d6adea!important}.lhp-hero span,.lhp-head span{color:#743693!important}.lhp-page .btn-primary{background:#773899!important;border-color:#773899!important;color:white!important}.lhp-legend{background:#5e277d!important}.lhp-platform-card.facebook{border-top:3px solid #1877f2}.lhp-platform-card.telegram{border-top:3px solid #229ed9}.lhp-platform-card.tiktok{border-top:3px solid #ec3d7c}
+
+/* V180 Zernio autopost */
+.lhp-zernio{font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;margin:-2px 0 8px}.lhp-zernio.sched{background:#fff4d6;color:#8a5a00}.lhp-zernio.ok{background:#dff7ec;color:#00754a}.lhp-zernio.err{background:#ffe0e0;color:#b00020}.lhp-zernio.muted{background:#eef2f2;color:#6b7d80}.lhp-platform-actions{flex-wrap:wrap}.lhp-platform-actions .lhp-zbtn{background:#229ed9}
