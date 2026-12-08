@@ -20,7 +20,7 @@
     },
     {
       "path": "/api/zernio?action=sync",
-      "schedule": "20 2 * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
