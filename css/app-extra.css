@@ -13838,3 +13838,4 @@ body.crm-sidebar-layout.crm-sidebar-hidden{
 
 /* V180 Zernio autopost */
 .lhp-zernio{font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;margin:-2px 0 8px}.lhp-zernio.sched{background:#fff4d6;color:#8a5a00}.lhp-zernio.ok{background:#dff7ec;color:#00754a}.lhp-zernio.err{background:#ffe0e0;color:#b00020}.lhp-zernio.muted{background:#eef2f2;color:#6b7d80}.lhp-platform-actions{flex-wrap:wrap}.lhp-platform-actions .lhp-zbtn{background:#229ed9}
+.ygp-platform-actions{flex-wrap:wrap}.ygp-platform-actions .lhp-zbtn{background:#229ed9;color:#fff;flex:1}

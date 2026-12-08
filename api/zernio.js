@@ -1,4 +1,5 @@
 // V180: Seeding Love Hormom -> Zernio (Telegram) autopost.
+// V181: Posting YGROW juga -> group Telegram YGROW (projek dikesan dari docType posting).
 // Server-only: the Zernio API key never reaches the browser.
 //   POST /api/zernio?action=schedule  {postingId}  (Firebase login)  -> jadual 10:00 MYT pada tarikh posting
 //   POST /api/zernio?action=cancel    {postingId}  (Firebase login)  -> batal post Zernio yang belum keluar
@@ -10,10 +11,12 @@ const { admin, getDb } = require('./wabot/firebase');
 
 const API = 'https://zernio.com/api/v1';
 const PLATFORM = 'Telegram';
-const CTA_DOC = 'love_hormom_seeding_cta_v170';
 const DEFAULT_CTA = 'Nak tahu lebih lanjut? Tekan link yang disediakan di bawah.';
+const PROJECTS = {
+  loveHormomSeeding: { name: 'Love Hormom', mediaType: 'loveHormomSeedingMedia', ctaDoc: 'love_hormom_seeding_cta_v170', account: () => process.env.ZERNIO_TELEGRAM_ACCOUNT_ID || '6b1537796740f1d427fe32fc' },
+  ygrowPosting: { name: 'YGROW', mediaType: 'ygrowPostingMedia', ctaDoc: 'ygrow_posting_shared_cta_v119', account: () => process.env.ZERNIO_YGROW_TELEGRAM_ACCOUNT_ID || '6b17c2cb3b198c64dcd3d9e1' },
+};
 const POST_HOUR_UTC = 2; // 10:00 pagi Asia/Kuala_Lumpur (UTC+8)
-const accountId = () => process.env.ZERNIO_TELEGRAM_ACCOUNT_ID || '6b1537796740f1d427fe32fc';
 
 function rawBody(req) {
   return new Promise((resolve, reject) => {
@@ -81,7 +84,8 @@ async function deleteRemote(postId) {
 async function schedule(db, postingId, uid) {
   const ref = db.collection('posters').doc(String(postingId || ''));
   const snap = await ref.get();
-  if (!snap.exists || snap.data().docType !== 'loveHormomSeeding') { const e = new Error('Posting tidak dijumpai'); e.status = 404; throw e; }
+  const proj = snap.exists && PROJECTS[snap.data().docType];
+  if (!proj) { const e = new Error('Posting tidak dijumpai'); e.status = 404; throw e; }
   const row = snap.data();
   const prev = row.zernio?.telegram || {};
   const status = row.statuses?.[PLATFORM] || 'Belum Post';
@@ -101,9 +105,9 @@ async function schedule(db, postingId, uid) {
   try {
     // Ambil poster pertama + CTA Telegram yang dikongsi (sama seperti butang "Copy Ayat + CTA").
     const mediaSnap = await db.collection('posters').where('postingId', '==', ref.id).get();
-    const media = mediaSnap.docs.map(d => d.data()).filter(m => m.docType === 'loveHormomSeedingMedia')
+    const media = mediaSnap.docs.map(d => d.data()).filter(m => m.docType === proj.mediaType)
       .sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
-    const ctaSnap = await db.collection('posters').doc(CTA_DOC).get();
+    const ctaSnap = await db.collection('posters').doc(proj.ctaDoc).get();
     const cta = (ctaSnap.exists && ctaSnap.data().platforms?.[PLATFORM]) || DEFAULT_CTA;
     const content = [String(row.copy || '').trim(), String(cta || '').trim()].filter(Boolean).join('\n\n');
     if (!content) throw new Error('Copywriting kosong');
@@ -111,8 +115,8 @@ async function schedule(db, postingId, uid) {
     // Jadual semula: buang post lama yang belum keluar supaya tak berganda.
     if (prev.postId && prev.status === 'scheduled') await deleteRemote(prev.postId);
 
-    const mediaUrl = media[0] ? await uploadPoster(media[0].dataUrl, media[0].name) : null;
-    const body = { content, platforms: [{ platform: 'telegram', accountId: accountId() }] };
+    const mediaUrl = media[0] ? await uploadPoster(media[0].dataUrl, media[0].name || proj.name) : null;
+    const body = { content, platforms: [{ platform: 'telegram', accountId: proj.account() }] };
     if (mediaUrl) body.mediaItems = [{ type: 'image', url: mediaUrl }];
     if (pastSlot) body.publishNow = true; else body.scheduledFor = slot.toISOString();
 
@@ -161,8 +165,8 @@ async function markFromRemote(ref, z, remoteStatus, err) {
 }
 
 async function sync(db) {
-  const snap = await db.collection('posters').where('docType', '==', 'loveHormomSeeding').get();
-  const due = snap.docs.filter(d => { const z = d.data().zernio?.telegram; return z?.postId && z.status === 'scheduled' && Date.parse(z.scheduledFor || 0) <= Date.now(); });
+  const snaps = await Promise.all(Object.keys(PROJECTS).map(t => db.collection('posters').where('docType', '==', t).get()));
+  const due = snaps.flatMap(s => s.docs).filter(d => { const z = d.data().zernio?.telegram; return z?.postId && z.status === 'scheduled' && Date.parse(z.scheduledFor || 0) <= Date.now(); });
   const result = { checked: due.length, published: 0, error: 0 };
   for (const d of due) {
     try {
@@ -189,7 +193,7 @@ async function webhook(db, raw, req) {
   const postId = post._id || post.id || evt.postId;
   if (!postId) return { ok: true, ignored: 'no post id' };
   const q = await db.collection('posters').where('zernio.telegram.postId', '==', String(postId)).limit(1).get();
-  if (q.empty) return { ok: true, ignored: 'not a Love Hormom post' };
+  if (q.empty) return { ok: true, ignored: 'not a seeding post' };
   const d = q.docs[0];
   const map = { 'post.published': 'published', 'post.platform.published': 'published', 'post.failed': 'failed', 'post.partial': 'partial', 'post.platform.failed': 'failed', 'post.cancelled': 'cancelled' };
   if (!map[name]) return { ok: true, ignored: name };

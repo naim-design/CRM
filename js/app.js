@@ -8731,6 +8731,7 @@ ygp('ygp-form')?.addEventListener('submit',async e=>{
   else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();ref=await db.collection('posters').add(payload);id=ref.id}
   for(const m of ygpPending){await db.collection('posters').add({docType:'ygrowPostingMedia',postingId:id,name:m.name,dataUrl:m.dataUrl,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
   toast('Posting YGROW disimpan ✓');ygpReset()
+  if(payload.date>=lhpTodayMYT()&&payload.statuses?.Telegram!=='Done Post')lhpZernioSchedule(id,true)
  }catch(err){toast('Gagal simpan Posting YGROW: '+err.message,true)}
  finally{if(btn)btn.disabled=false}
 });
@@ -8758,7 +8759,8 @@ function ygpRender(){
   let platforms=YGP_PLATFORMS.map(p=>`<article class="ygp-platform-card ${ygpStatus(row,p)==='Done Post'?'ygp-done':'ygp-pending'}">
    <div class="ygp-platform-title"><b class="ygp-platform-name ${p.toLowerCase()}">${p}</b><span class="${ygpStatus(row,p)==='Done Post'?'done':'pending'}">${ygpStatus(row,p)}</span></div>
    <div class="ygp-copy-preview">${ygpEsc(ygpFinalCopy(row,p)).replace(/\n/g,'<br>')}</div>
-   <div class="ygp-platform-actions"><button type="button" data-ygp-copy="${row.id}" data-platform="${p}">Copy Ayat + CTA</button>
+   ${p==='Telegram'?lhpZernioLabel(row):''}
+   <div class="ygp-platform-actions"><button type="button" data-ygp-copy="${row.id}" data-platform="${p}">Copy Ayat + CTA</button>${p==='Telegram'&&ygpStatus(row,p)!=='Done Post'&&(row.date||'')>=lhpTodayMYT()?`<button type="button" class="lhp-zbtn" data-lhp-zernio="${row.id}">${row.zernio?.telegram?.status==='scheduled'?'Jadual semula':'Auto-post Zernio'}</button>`:''}
    <select data-ygp-status="${row.id}" data-platform="${p}"><option ${ygpStatus(row,p)==='Belum Post'?'selected':''}>Belum Post</option><option ${ygpStatus(row,p)==='Done Post'?'selected':''}>Done Post</option></select></div>
   </article>`).join('');
   return `<article class="ygp-post"><header><div><small>${ygpEsc(row.date||'')}</small><h3>${ygpEsc(row.title||'Untitled')}</h3><p>${ygpEsc(row.note||'')}</p></div><div class="ygp-master-actions"><button data-ygp-edit="${row.id}">Edit</button><button class="danger" data-ygp-delete="${row.id}">Padam</button></div></header>
@@ -8767,12 +8769,12 @@ function ygpRender(){
 }
 ['ygp-from','ygp-to'].forEach(id=>ygp(id)?.addEventListener('change',ygpRender));ygp('ygp-thismonth')?.addEventListener('click',()=>{ygpDateRange();ygpRender()});
 
-document.addEventListener('change',async e=>{let s=e.target.closest('[data-ygp-status]');if(!s)return;let row=ygpRows.find(x=>x.id===s.dataset.ygpStatus);if(!row)return;let statuses={...(row.statuses||{}),[s.dataset.platform]:s.value};try{await db.collection('posters').doc(row.id).update({statuses,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(`${s.dataset.platform}: ${s.value} ✓`)}catch(err){toast('Gagal update status: '+err.message,true)}});
+document.addEventListener('change',async e=>{let s=e.target.closest('[data-ygp-status]');if(!s)return;let row=ygpRows.find(x=>x.id===s.dataset.ygpStatus);if(!row)return;let statuses={...(row.statuses||{}),[s.dataset.platform]:s.value};try{await db.collection('posters').doc(row.id).update({statuses,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast(`${s.dataset.platform}: ${s.value} ✓`);if(s.dataset.platform==='Telegram'&&s.value==='Done Post'&&row.zernio?.telegram?.status==='scheduled'){try{await lhpZernio('cancel',row.id);toast('Jadual Zernio dibatalkan supaya tak post berganda ✓')}catch(ze){toast('Done Post disimpan, tapi jadual Zernio gagal dibatalkan: '+ze.message,true)}}}catch(err){toast('Gagal update status: '+err.message,true)}});
 document.addEventListener('click',async e=>{
  let c=e.target.closest('[data-ygp-copy]');if(c){let row=ygpRows.find(x=>x.id===c.dataset.ygpCopy);if(!row)return;let txt=ygpFinalCopy(row,c.dataset.platform);try{await navigator.clipboard.writeText(txt);toast(`Copy ${c.dataset.platform} + CTA ✓`)}catch(err){toast('Tak dapat copy clipboard',true)}return}
  let d=e.target.closest('[data-ygp-download]');if(d){let m=ygpMedia.find(x=>x.id===d.dataset.ygpDownload);if(!m)return;let a=document.createElement('a');a.href=m.dataUrl;a.download=m.name||'YGROW-poster.jpg';document.body.appendChild(a);a.click();a.remove();return}
  let ed=e.target.closest('[data-ygp-edit]');if(ed){let row=ygpRows.find(x=>x.id===ed.dataset.ygpEdit);if(!row)return;ygp('ygp-id').value=row.id;ygp('ygp-date').value=row.date||'';ygp('ygp-title').value=row.title||'';ygp('ygp-copy').value=row.copy||'';ygp('ygp-note').value=row.note||'';ygpPending=[];ygpRenderPending();ygp('view-ygrowposting').scrollIntoView({behavior:'smooth'});return}
- let del=e.target.closest('[data-ygp-delete]');if(del&&confirm('Padam posting YGROW ini dan semua gambarnya?')){try{let batch=db.batch();ygpMedia.filter(m=>m.postingId===del.dataset.ygpDelete).forEach(m=>batch.delete(db.collection('posters').doc(m.id)));batch.delete(db.collection('posters').doc(del.dataset.ygpDelete));await batch.commit();toast('Posting dipadam ✓')}catch(err){toast('Gagal padam: '+err.message,true)}}
+ let del=e.target.closest('[data-ygp-delete]');if(del&&confirm('Padam posting YGROW ini dan semua gambarnya?')){try{const dr=ygpRows.find(x=>x.id===del.dataset.ygpDelete);if(dr?.zernio?.telegram?.status==='scheduled'){try{await lhpZernio('cancel',dr.id)}catch(ze){if(!confirm('Gagal batal jadual Zernio ('+ze.message+'). Teruskan padam? Post Telegram mungkin tetap keluar.'))return}}let batch=db.batch();ygpMedia.filter(m=>m.postingId===del.dataset.ygpDelete).forEach(m=>batch.delete(db.collection('posters').doc(m.id)));batch.delete(db.collection('posters').doc(del.dataset.ygpDelete));await batch.commit();toast('Posting dipadam ✓')}catch(err){toast('Gagal padam: '+err.message,true)}}
 });
 
 function ygpInit(){
