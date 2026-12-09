@@ -77,3 +77,14 @@
 @media(max-width:560px){:is(#view-shopeelive,#view-tiktoklive) .spl-hero-side{grid-template-columns:1fr}:is(#view-shopeelive,#view-tiktoklive) .spl-form{grid-template-columns:1fr}:is(#view-shopeelive,#view-tiktoklive) .spl-chart-wrap{height:220px}}
 :is(#view-shopeelive,#view-tiktoklive) [hidden]{display:none!important}
 @media(max-width:560px){:is(#view-shopeelive,#view-tiktoklive) .spl-kpi .vl{flex-wrap:wrap;gap:4px}:is(#view-shopeelive,#view-tiktoklive) .spl-kpi{padding:13px}:is(#view-shopeelive,#view-tiktoklive) .spl-kpi strong{font-size:22px}}
+
+/* penapis produk */
+:is(#view-shopeelive,#view-tiktoklive) .spl-pfbox{background:var(--g-surface);border:1px solid var(--g-line);border-radius:16px;padding:12px 14px}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf .lbl{font-size:12px;font-weight:800;color:var(--g-muted);margin-right:2px;text-transform:uppercase;letter-spacing:.6px}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf button{--c:#12322c;all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;border:1px solid var(--g-line);background:var(--g-surface);color:var(--g-ink);transition:background .15s,border-color .15s}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf button i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf button:hover{border-color:var(--c)}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf button.on{background:color-mix(in srgb,var(--c) 12%,var(--g-surface));border-color:var(--c);color:var(--c)}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf button[data-pf=""].on{background:var(--g-accent);border-color:var(--g-accent);color:#fff}
+:is(#view-shopeelive,#view-tiktoklive) .spl-pf-note{margin:8px 0 0;font-size:11.5px;color:var(--g-muted)}

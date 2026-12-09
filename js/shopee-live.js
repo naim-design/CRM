@@ -10,7 +10,7 @@
   const SLOTS = [['Pagi', 6, 12], ['Tengah hari', 12, 15], ['Petang', 15, 19], ['Malam', 19, 23], ['Lewat malam', 23, 30]];
   const DAYS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
   const MN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-  let rows = [], unsub = null, loadError = '', range = 'month', from = '', to = '', lastSync = null, editing = null;
+  let pSel = new Set(), rows = [], unsub = null, loadError = '', range = 'month', from = '', to = '', lastSync = null, editing = null;
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
   const pad = n => String(n).padStart(2, '0');
@@ -36,12 +36,19 @@
     else if (range === '30') a = addDays(t, -29);
     else if (range === 'custom') { a = from; b = to || t; }
     else a = '';
-    return rows.filter(r => (!a || r.date >= a) && (!b || r.date <= b));
+    return rows.filter(r => (!a || r.date >= a) && (!b || r.date <= b) && pOk(r));
+  }
+  function pOk(r) { return !pSel.size || (r.products || []).some(p => pSel.has(p)); }
+  function renderPF() {
+    const used = PRODUCTS.filter(p => rows.some(r => (r.products || []).includes(p)));
+    const list = used.length ? used : PRODUCTS;
+    $('pf').innerHTML = '<span class="lbl">Produk:</span><button type="button" data-pf="" class="' + (!pSel.size ? 'on' : '') + '">Semua</button>' + list.map(p => '<button type="button" data-pf="' + esc(p) + '" class="' + (pSel.has(p) ? 'on' : '') + '" style="--c:' + (PC[p] || '#6b7f8a') + '"><i></i>' + esc(p) + '</button>').join('');
+    $('pf-note').hidden = !pSel.size;
   }
   function prevRows() {
     const t = today();
-    if (range === 'month') { const d = new Date(t.slice(0, 8) + '01T00:00:00'); d.setMonth(d.getMonth() - 1); const a = ymd(d), b = addDays(a, new Date(t).getDate() - 1); return rows.filter(r => r.date >= a && r.date <= b); }
-    if (range === '7' || range === '30') { const n = +range, a = addDays(t, -2 * n + 1), b = addDays(t, -n); return rows.filter(r => r.date >= a && r.date <= b); }
+    if (range === 'month') { const d = new Date(t.slice(0, 8) + '01T00:00:00'); d.setMonth(d.getMonth() - 1); const a = ymd(d), b = addDays(a, new Date(t).getDate() - 1); return rows.filter(r => r.date >= a && r.date <= b && pOk(r)); }
+    if (range === '7' || range === '30') { const n = +range, a = addDays(t, -2 * n + 1), b = addDays(t, -n); return rows.filter(r => r.date >= a && r.date <= b && pOk(r)); }
     return null;
   }
   const sum = (list, k) => list.reduce((s, r) => s + (Number(r[k]) || 0), 0);
@@ -52,6 +59,7 @@
   const delta = (cur, prev) => { if (prev == null || !isFinite(prev) || prev === 0) return ''; const p = (cur - prev) / Math.abs(prev) * 100; return '<span class="spl-d ' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲' : '▼') + ' ' + Math.abs(p).toFixed(0) + '%</span>'; };
 
   function render() {
+    renderPF();
     const list = periodRows().sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
     const A = agg(list), P = prevRows() ? agg(prevRows()) : null;
     // hero
@@ -170,13 +178,14 @@
 
   /* ---------- tempoh ---------- */
   $('ranges').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; range = b.dataset.r; [...$('ranges').children].forEach(x => x.classList.toggle('on', x === b)); $('custom').hidden = range !== 'custom'; render(); });
+  $('pf').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; const p = b.dataset.pf; if (!p) pSel.clear(); else pSel.has(p) ? pSel.delete(p) : pSel.add(p); render(); });
   ['from', 'to'].forEach(k => $(k).addEventListener('change', () => { from = $('from').value; to = $('to').value; render(); }));
 
   /* ---------- ringkasan untuk boss ---------- */
   $('copy').addEventListener('click', async () => {
     const list = periodRows(), A = agg(list);
     const best = (g => { const L = [...g].map(([k, l]) => [k, agg(l)]).filter(x => x[1].m).sort((a, b) => b[1].perH - a[1].perH); return L[0] ? L[0][0] + ' (' + rm(L[0][1].perH) + '/jam)' : '—'; })(list.reduce((g, r) => { const k = slotOf(r.start); (g.get(k) || g.set(k, []).get(k)).push(r); return g; }, new Map()));
-    const t = '*Laporan Shopee Live — ' + $('period').textContent + '*\n' +
+    const t = '*Laporan Shopee Live — ' + $('period').textContent + (pSel.size ? ' (' + [...pSel].join(', ') + ')' : '') + '*\n' +
       '• Sesi: ' + A.n + ' (' + hrs(A.m) + ' live)\n• Penonton: ' + num(A.views) + '\n• Add to Cart: ' + num(A.atc) + '\n• Order: ' + num(A.orders) + '\n• Sales: ' + rm2(A.sales) + '\n• Kos: ' + rm2(A.cost) + '\n• ROAS: ' + (A.cost ? A.roas.toFixed(2) + 'x' : '—') + '\n• Sales/jam: ' + rm(A.perH) + '\n• Waktu terbaik: ' + best;
     try { await navigator.clipboard.writeText(t); toast2('Ringkasan disalin — boleh paste di WhatsApp'); } catch (err) { toast2('Gagal salin: ' + err.message, true); }
   });
