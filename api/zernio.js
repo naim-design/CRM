@@ -17,6 +17,9 @@ const PROJECTS = {
   ygrowPosting: { name: 'YGROW', mediaType: 'ygrowPostingMedia', ctaDoc: 'ygrow_posting_shared_cta_v119', account: () => process.env.ZERNIO_YGROW_TELEGRAM_ACCOUNT_ID || '6b17c2cb3b198c64dcd3d9e1' },
 };
 const POST_HOUR_UTC = 2; // 10:00 pagi Asia/Kuala_Lumpur (UTC+8)
+// V182: Telegram dipecah 2 — poster dulu (10:00), caption penuh sebagai mesej teks 5 minit kemudian (10:05)
+// supaya caption panjang tak terpotong (had caption gambar 1,024 aksara) dan gambar sentiasa keluar dulu.
+const CAPTION_DELAY_MS = 5 * 60e3;
 
 function rawBody(req) {
   return new Promise((resolve, reject) => {
@@ -114,19 +117,34 @@ async function schedule(db, postingId, uid) {
 
     // Jadual semula: buang post lama yang belum keluar supaya tak berganda.
     if (prev.postId && prev.status === 'scheduled') await deleteRemote(prev.postId);
+    if (prev.captionPostId && prev.status === 'scheduled') await deleteRemote(prev.captionPostId);
 
     const mediaUrl = media[0] ? await uploadPoster(media[0].dataUrl, media[0].name || proj.name) : null;
-    const body = { content, platforms: [{ platform: 'telegram', accountId: proj.account() }] };
-    if (mediaUrl) body.mediaItems = [{ type: 'image', url: mediaUrl }];
-    if (pastSlot) body.publishNow = true; else body.scheduledFor = slot.toISOString();
+    const target = [{ platform: 'telegram', accountId: proj.account() }];
+    const when = (b, at) => { if (pastSlot && !at) b.publishNow = true; else b.scheduledFor = (at || slot).toISOString(); return b; };
 
+    // Post utama: poster sahaja (jika ada gambar), atau teks penuh (jika tiada gambar).
+    const body = when({ content: mediaUrl ? '' : content, platforms: target }, null);
+    if (mediaUrl) body.mediaItems = [{ type: 'image', url: mediaUrl }];
     const out = await zernio('/posts', { method: 'POST', body: JSON.stringify(body) });
     const post = out.post || out;
     const postId = post._id || post.id;
+
+    // Caption penuh: mesej teks berasingan, 5 minit selepas poster.
+    let captionPostId = null, captionAt = null;
+    if (mediaUrl) {
+      captionAt = new Date((pastSlot ? Date.now() : slot.getTime()) + CAPTION_DELAY_MS);
+      try {
+        const c = await zernio('/posts', { method: 'POST', body: JSON.stringify(when({ content, platforms: target }, captionAt)) });
+        const cp = c.post || c; captionPostId = cp._id || cp.id || null;
+      } catch (e) { await deleteRemote(postId).catch(() => {}); throw new Error('Caption gagal dijadualkan: ' + e.message); }
+    }
+
     const published = pastSlot && post.status === 'published';
     const update = {
       'zernio.telegram': {
-        postId: postId || null, status: published ? 'published' : 'scheduled',
+        postId: postId || null, captionPostId, captionAt: captionAt ? captionAt.toISOString() : null,
+        status: published ? 'published' : 'scheduled',
         scheduledFor: pastSlot ? new Date().toISOString() : slot.toISOString(),
         hasImage: !!mediaUrl, error: null, by: uid || 'system',
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -148,7 +166,8 @@ async function cancel(db, postingId) {
   const z = snap.data().zernio?.telegram;
   if (!z?.postId || z.status !== 'scheduled') return { ok: true, skipped: 'Tiada jadual aktif' };
   await deleteRemote(z.postId);
-  await ref.update({ 'zernio.telegram': { status: 'cancelled', postId: null, error: null, updatedAt: admin.firestore.FieldValue.serverTimestamp() } });
+  if (z.captionPostId) await deleteRemote(z.captionPostId);
+  await ref.update({ 'zernio.telegram': { status: 'cancelled', postId: null, captionPostId: null, error: null, updatedAt: admin.firestore.FieldValue.serverTimestamp() } });
   return { ok: true, cancelled: z.postId };
 }
 
