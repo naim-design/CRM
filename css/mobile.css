@@ -1,0 +1,118 @@
+/* =========================================================
+   MOBILE LAYOUT (telefon & tablet kecil, < 1100px)
+   Sidebar jadi laci (drawer), topbar tetap di atas,
+   kandungan muat skrin, jadual boleh scroll ke tepi.
+   ========================================================= */
+@media (max-width:1099px){
+  html,body{overflow-x:hidden!important;max-width:100vw}
+  html body.crm-sidebar-layout{padding:0!important;margin:0!important}
+  html body.crm-sidebar-layout #app-shell{padding:0!important;margin:0!important;width:100%!important;max-width:100vw!important;overflow-x:hidden}
+
+  /* ---------- Topbar ---------- */
+  html body.crm-sidebar-layout .crm-reference-topbar{
+    display:flex!important;position:sticky!important;top:0!important;left:0!important;right:0!important;
+    width:100%!important;height:56px!important;min-height:56px!important;margin:0!important;
+    padding:0 12px!important;gap:10px!important;z-index:900!important;align-items:center!important;
+    box-sizing:border-box!important;border-radius:0!important;
+    background:rgba(255,255,255,.94)!important;backdrop-filter:blur(10px);
+    border-bottom:1px solid #e3ebea!important;box-shadow:0 2px 12px rgba(18,54,61,.06)!important
+  }
+  html:not([data-theme="light"]) body.crm-sidebar-layout .crm-reference-topbar{background:rgba(9,16,18,.94)!important;border-bottom-color:rgba(255,255,255,.08)!important}
+  html body.crm-sidebar-layout .crm-hamburger{display:inline-flex!important;flex:0 0 40px!important;width:40px!important;height:40px!important}
+  html body.crm-sidebar-layout .crm-reference-title{min-width:0;flex:1 1 auto;overflow:hidden}
+  html body.crm-sidebar-layout .crm-reference-title strong{display:block;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0!important}
+  html body.crm-sidebar-layout .crm-reference-title span{display:none!important}
+  html body.crm-sidebar-layout .crm-reference-top-actions{flex:0 0 auto;gap:8px!important}
+  html body.crm-sidebar-layout .crm-top-user-copy{display:none!important}
+
+  /* ---------- Sidebar jadi laci ---------- */
+  html body.crm-sidebar-layout header.top{
+    position:fixed!important;top:0!important;left:0!important;bottom:0!important;right:auto!important;
+    width:min(86vw,320px)!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+    margin:0!important;padding:0!important;z-index:1001!important;overflow-y:auto!important;overflow-x:hidden!important;
+    transform:translateX(-105%);transition:transform .25s ease;
+    background:#fff!important;box-shadow:8px 0 30px rgba(0,0,0,.18)!important;border:0!important;
+    -webkit-overflow-scrolling:touch
+  }
+  html:not([data-theme="light"]) body.crm-sidebar-layout header.top{background:#0d171a!important}
+  html body.crm-sidebar-layout.mob-nav-open header.top{transform:none}
+  html body.crm-sidebar-layout.mob-nav-open{overflow:hidden!important}
+  body.crm-sidebar-layout::after{content:"";position:fixed;inset:0;background:rgba(5,15,18,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:1000}
+  body.crm-sidebar-layout.mob-nav-open::after{opacity:1;pointer-events:auto}
+
+  html body.crm-sidebar-layout header.top>.wrap{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;
+    width:100%!important;max-width:none!important;min-height:100%;padding:16px 14px 24px!important;margin:0!important;box-sizing:border-box!important
+  }
+  html body.crm-sidebar-layout header.top .brand{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px;padding:0 4px}
+  html body.crm-sidebar-layout header.top .brand-name{font-size:11px!important;letter-spacing:.4px;opacity:.75}
+  html body.crm-sidebar-layout header.top .team-workspace-switcher{
+    position:static!important;inset:auto!important;transform:none!important;display:flex!important;width:100%!important;
+    margin:0!important;box-sizing:border-box
+  }
+  html body.crm-sidebar-layout header.top .team-workspace-btn{flex:1 1 0}
+  html body.crm-sidebar-layout header.top .app-nav{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;
+    gap:2px!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important;position:static!important
+  }
+  html body.crm-sidebar-layout header.top .app-nav[hidden]{display:none!important}
+  html body.crm-sidebar-layout header.top .crm-nav-search{width:100%!important;margin:0 0 6px!important;padding:0!important}
+  html body.crm-sidebar-layout header.top .crm-nav-search input{width:100%!important;box-sizing:border-box;height:40px;font-size:14px!important}
+  html body.crm-sidebar-layout header.top .app-nav button,
+  html body.crm-sidebar-layout header.top .app-nav summary{
+    display:flex!important;align-items:center;justify-content:flex-start!important;width:100%!important;box-sizing:border-box;
+    min-height:42px;padding:9px 12px!important;margin:0!important;text-align:left!important;
+    font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;font-size:14px!important;border-radius:10px!important
+  }
+  html body.crm-sidebar-layout header.top .app-nav button::after{display:none!important}
+  html body.crm-sidebar-layout header.top .crm-nav-fold{width:100%!important;margin:2px 0!important}
+  html body.crm-sidebar-layout header.top .crm-nav-fold summary{font-weight:800!important;font-size:12px!important;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+  html body.crm-sidebar-layout header.top .crm-nav-children{display:flex!important;flex-direction:column!important;gap:2px;padding-left:10px!important;margin:0!important}
+  html body.crm-sidebar-layout header.top .crm-sidebar-footer-card{display:none!important}
+  html body.crm-sidebar-layout header.top .user-badge{
+    position:static!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px!important;
+    margin-top:auto!important;padding:12px 4px 0!important;border-top:1px solid rgba(127,150,151,.2);width:100%!important;box-sizing:border-box
+  }
+
+  /* ---------- Kandungan ---------- */
+  html body.crm-sidebar-layout #app-shell>.wrap,
+  html body.crm-sidebar-layout.crm-sidebar-hidden #app-shell>.wrap{
+    margin:0!important;padding:14px 12px 70px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important
+  }
+  html body.crm-sidebar-layout .view,
+  html body.crm-sidebar-layout main{max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+  html body.crm-sidebar-layout .view.active{padding-top:4px!important}
+  html body.crm-sidebar-layout .view *{min-width:0;max-width:100%;box-sizing:border-box}
+  html body.crm-sidebar-layout .view img,
+  html body.crm-sidebar-layout .view video,
+  html body.crm-sidebar-layout .view canvas,
+  html body.crm-sidebar-layout .view svg{max-width:100%!important;height:auto}
+  html body.crm-sidebar-layout .view h1{font-size:22px!important;line-height:1.2!important}
+  html body.crm-sidebar-layout .view h2{font-size:19px!important;line-height:1.25!important}
+  html body.crm-sidebar-layout .view h3{font-size:16px!important}
+
+  /* jadual: scroll ke tepi dalam kotak sendiri */
+  html body.crm-sidebar-layout .view table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  html body.crm-sidebar-layout .view table *{max-width:none}
+  html body.crm-sidebar-layout .view table thead,
+  html body.crm-sidebar-layout .view table tbody,
+  html body.crm-sidebar-layout .view table tfoot{display:table-row-group}
+  html body.crm-sidebar-layout .view table thead{display:table-header-group}
+  html body.crm-sidebar-layout .view .table-wrap,
+  html body.crm-sidebar-layout .view [class*="table-wrap"]{overflow-x:auto!important;max-width:100%!important}
+
+  /* borang & bar alat: susun turun */
+  html body.crm-sidebar-layout .view input:not([type=checkbox]):not([type=radio]),
+  html body.crm-sidebar-layout .view select,
+  html body.crm-sidebar-layout .view textarea{max-width:100%!important;font-size:16px!important}
+  html body.crm-sidebar-layout .view .field{width:100%!important}
+
+  /* modal muat skrin */
+  html body.crm-sidebar-layout .modal-backdrop>*{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 30px)!important;overflow:auto!important;box-sizing:border-box}
+  html body.crm-sidebar-layout dialog{max-width:calc(100vw - 20px)!important;box-sizing:border-box}
+}
+
+@media (max-width:640px){
+  html body.crm-sidebar-layout #app-shell>.wrap,
+  html body.crm-sidebar-layout.crm-sidebar-hidden #app-shell>.wrap{padding:12px 10px 70px!important}
+}
