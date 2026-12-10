@@ -64,7 +64,24 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   const email = document.getElementById('login-email').value.trim();
   const pass = document.getElementById('login-password').value;
   try {
-    await auth.signInWithEmailAndPassword(email, pass);
+    try {
+      await auth.signInWithEmailAndPassword(email, pass);
+    } catch (err) {
+      // Email belum ada akaun -> terus daftar automatik dengan email & password ni
+      if (!['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(err.code)) throw err;
+      let cred;
+      try {
+        btn.textContent = 'Membuat akaun...';
+        cred = await auth.createUserWithEmailAndPassword(email, pass);
+      } catch (e2) {
+        if (e2.code === 'auth/email-already-in-use') throw { code: 'auth/wrong-password' };
+        throw e2;
+      }
+      await db.collection('users').doc(cred.user.uid).set({
+        name: email.split('@')[0], email, role: 'staff', status: 'active', autoRegistered: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
     window.location.href = 'app.html';
   } catch (err) {
     showError('login-error', friendlyError(err));

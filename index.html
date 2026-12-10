@@ -38,7 +38,7 @@ html:not([data-theme="light"]) .auth-card input{background:#0b1417!important;bor
     <!-- LOGIN -->
     <div id="screen-login" class="auth-screen active">
       <h1 class="auth-title">Selamat datang semula 👋</h1>
-      <p class="auth-sub">Log masuk untuk teruskan kerja blasting</p>
+      <p class="auth-sub">Isi email &amp; password untuk masuk. Kali pertama? Akaun dibuat terus.</p>
       <div id="login-error" class="auth-error"></div>
       <form id="login-form">
         <div class="field"><label>Email</label><input type="email" id="login-email" required></div>
@@ -46,7 +46,7 @@ html:not([data-theme="light"]) .auth-card input{background:#0b1417!important;bor
         <button type="submit" class="btn btn-primary">Log Masuk</button>
       </form>
       <div class="auth-links">
-        <a id="go-reset">Lupa password?</a> &nbsp;·&nbsp; <a id="go-register">Daftar Akaun Baru</a>
+        <a id="go-reset">Lupa password?</a><a id="go-register" hidden></a>
       </div>
     </div>
 
@@ -85,6 +85,6 @@ html:not([data-theme="light"]) .auth-card input{background:#0b1417!important;bor
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/auth.js"></script>
+<script src="js/auth.js?v=autoreg-1"></script>
 </body>
 </html>
