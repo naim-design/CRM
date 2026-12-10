@@ -110,6 +110,24 @@
   /* modal muat skrin */
   html body.crm-sidebar-layout .modal-backdrop>*{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 30px)!important;overflow:auto!important;box-sizing:border-box}
   html body.crm-sidebar-layout dialog{max-width:calc(100vw - 20px)!important;box-sizing:border-box}
+
+  /* ---------- Dashboard ---------- */
+  html body.crm-sidebar-layout #view-dashboard .hero{padding:12px!important;border-radius:16px!important}
+  html body.crm-sidebar-layout #view-dashboard .dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  html body.crm-sidebar-layout #view-dashboard .dash-kpi-card{padding:11px!important}
+  html body.crm-sidebar-layout #view-dashboard .dash-kpi-line{flex-wrap:wrap!important;gap:4px!important;align-items:center}
+  html body.crm-sidebar-layout #view-dashboard .dash-kpi-value{font-size:19px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;line-height:1.15!important;flex:1 1 100%}
+  html body.crm-sidebar-layout #view-dashboard .dash-delta{font-size:10px!important}
+  html body.crm-sidebar-layout #view-dashboard .dash-target-meta{flex-wrap:wrap;font-size:10.5px!important}
+  html body.crm-sidebar-layout #view-dashboard .monthly-contact-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  html body.crm-sidebar-layout #view-dashboard .monthly-contact-kpi{padding:11px!important}
+  html body.crm-sidebar-layout #view-dashboard .monthly-contact-kpi strong,
+  html body.crm-sidebar-layout #view-dashboard .monthly-contact-kpi b{font-size:18px!important}
+  html body.crm-sidebar-layout #view-dashboard .source-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  html body.crm-sidebar-layout #view-dashboard .source-card{padding:10px!important;font-size:11.5px!important}
+  html body.crm-sidebar-layout #view-dashboard .source-card .top-row{flex-direction:column;align-items:flex-start!important;gap:4px}
+  html body.crm-sidebar-layout #view-dashboard .source-card .name{font-size:12px!important;white-space:normal!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body.crm-sidebar-layout #view-dashboard .source-card .stats-line{flex-wrap:wrap;gap:2px 8px;padding:4px 0!important}
 }
 
 @media (max-width:640px){
