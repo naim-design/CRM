@@ -107,3 +107,9 @@
 .ltv-tools{display:flex;gap:8px;flex-wrap:wrap}.ltv-tools select{padding:9px 10px;border:1px solid var(--lt-line);border-radius:10px;background:var(--lt-card);color:var(--lt-ink);font-size:13px;font-weight:700}
 .ltv-more{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--lt-mut)}
 @media(max-width:720px){.ltv-tools{width:100%}.ltv-tools select{width:100%}}
+
+/* YGROW — kad Eskobot */
+#view-ygrowhub #yg-platform-cards .yg-platform.eskobot{background:linear-gradient(135deg,#e6f8f8 0%,#fbffff 100%)!important;border:1px solid #9fdcdc!important;border-top:4px solid #0e9f9f!important}
+#view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-platform-name i{background:#0e9f9f!important;color:#fff!important}
+#view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-share-track i{background:#0e9f9f!important}
+#view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-platform-cta{color:#0b7f7f!important}
