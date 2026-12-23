@@ -47,7 +47,20 @@
         settingsLoaded = true; fillForm();
       }
       const s = await db.collection('buyerCrm').where('product', '==', PRODUCT).get();
-      orders = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const crm = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      // gabung dengan order YGROW yang diimport (meta/ygrowOrders_*) + tarikh beli terakhir
+      const np = p => { let x = String(p || '').replace(/\D/g, ''); if (x.startsWith('0')) x = '6' + x; return x; };
+      const idx = await db.collection('meta').doc('ygrowOrdersIndex').get();
+      const months = idx.exists ? (idx.data().months || []) : [];
+      const imp = (await Promise.all(months.map(m => db.collection('meta').doc('ygrowOrders_' + m).get()))).flatMap(d => d.exists ? d.data().orders || [] : []);
+      const ls = await db.collection('meta').doc('ygrowLastSeen').get();
+      const last = ls.exists ? ls.data().last || {} : {};
+      const seen = new Set(), all = [];
+      for (const r of crm) { r.phone = np(r.phone); const k = r.phone + '|' + String(r.date).slice(0, 10) + '|' + (+r.qty || 0); if (seen.has(k)) continue; seen.add(k); all.push(r); }
+      for (const o of imp) { const k = o.p + '|' + o.d + '|' + o.b; if (seen.has(k)) continue; seen.add(k); all.push({ id: 'imp|' + k + '|' + (o.k || ''), phone: o.p, date: o.d, qty: o.b, amount: +o.a || 0, name: o.n || '', orderId: 'imp|' + k + '|' + (o.k || '').slice(0, 30) }); }
+      const byP = new Map(); for (const r of all) { if (!byP.has(r.phone)) byP.set(r.phone, []); byP.get(r.phone).push(r); }
+      for (const [p, d] of Object.entries(last)) { const l = byP.get(p); if (!l) continue; const m = String(d).slice(0, 7); if (!l.some(r => String(r.date).slice(0, 7) === m) && l.some(r => String(r.date).slice(0, 7) < m)) all.push({ id: 'last|' + p, phone: p, date: String(d).slice(0, 10), qty: 1, amount: 0, name: '', orderId: 'last|' + p, estimated: true }); }
+      orders = all;
     } catch (e) { loadErr = e.message || String(e); }
     loading = false; paint();
   }
@@ -185,7 +198,7 @@
           <div class="ltv-tools"><input id="ltv-q" class="ltv-search" type="search" placeholder="Cari nama / nombor" value="${esc(q)}"><select id="ltv-sort">${[['kerap', 'Paling kerap beli'], ['terbaru', 'Beli terakhir paling baru'], ['pertama', 'Beli pertama paling awal'], ['pertamaBaru', 'Beli pertama paling baru'], ['hasil', 'Hasil paling tinggi']].map(([v, l]) => `<option value="${v}" ${sortBy === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
         <div class="ltv-segs" id="ltv-segs">${segs(c)}</div>
         <div id="ltv-cust">${custList(c)}</div>
-        <p class="ltv-foot">Sumber: order YGROW dalam tab Buyer CRM (${num(orders.length)} baris). Hasil guna jumlah RM order; jika kosong, kotak × harga sekotak. Klik pelanggan untuk lihat setiap tarikh beli.</p>
+        <p class="ltv-foot">Sumber: order YGROW yang diimport (Kohort Bulanan) + order dalam Buyer CRM — ${num(orders.length)} order. Hasil guna jumlah RM order; jika kosong, kotak × harga sekotak. Bulan yang tiada fail order dikira 1 kotak dari tarikh beli terakhir. Klik pelanggan untuk lihat setiap tarikh beli.</p>
       </section>`;
   }
 
@@ -439,7 +452,7 @@
             if (String(ph).includes('*')) { masked++; continue; }
             const d = toDate(z.orderdate || z.tarikhorderdis || z.tarikhorder || z.tarikh || z.date), p = normP(ph);
             if (!p || !d) continue;
-            orders.push({ p, d, b: boxes(prod), a: 0, c: chan(prod, z.channelsource || z.channel), k: String(prod).slice(0, 120) });
+            orders.push({ p, d, b: boxes(prod), a: 0, c: chan(prod, z.channelsource || z.channel), k: String(prod).slice(0, 120), n: String(z.nama || z.customername || '').includes('*') ? '' : String(z.nama || z.customername || '').slice(0, 60) });
           }
         }
       }
@@ -460,7 +473,8 @@
         const ref = db.collection('meta').doc('ygrowOrders_' + m);
         const cur = await ref.get(); const ex = cur.exists ? cur.data().orders || [] : [];
         const seen = new Set(ex.map(okey)); const merged = [...ex];
-        for (const o of list) if (!seen.has(okey(o))) { seen.add(okey(o)); merged.push(o); added++; }
+        const byKey = new Map(merged.map(o => [okey(o), o]));
+        for (const o of list) { const ex0 = byKey.get(okey(o)); if (ex0) { if (!ex0.n && o.n) ex0.n = o.n; continue; } byKey.set(okey(o), o); merged.push(o); added++; }
         await ref.set({ orders: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
         months.add(m);
       }
