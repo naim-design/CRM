@@ -113,3 +113,7 @@
 #view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-platform-name i{background:#0e9f9f!important;color:#fff!important}
 #view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-share-track i{background:#0e9f9f!important}
 #view-ygrowhub #yg-platform-cards .yg-platform.eskobot .yg-platform-cta{color:#0b7f7f!important}
+#view-ygrowhub .yg-platform.eskobot .yg-leads-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #b9e3e3}
+#view-ygrowhub .yg-platform.eskobot .yg-leads-kpis>div{background:rgba(255,255,255,.7);border:1px solid rgba(14,159,159,.18);border-radius:10px;padding:9px}
+#view-ygrowhub .yg-platform.eskobot .yg-leads-kpis small{display:block;font-size:9px;color:#0b7f7f;margin-bottom:3px}
+#view-ygrowhub .yg-platform.eskobot .yg-leads-kpis strong{font-size:14px}
