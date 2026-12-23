@@ -117,3 +117,21 @@
 #view-ygrowhub .yg-platform.eskobot .yg-leads-kpis>div{background:rgba(255,255,255,.7);border:1px solid rgba(14,159,159,.18);border-radius:10px;padding:9px}
 #view-ygrowhub .yg-platform.eskobot .yg-leads-kpis small{display:block;font-size:9px;color:#0b7f7f;margin-bottom:3px}
 #view-ygrowhub .yg-platform.eskobot .yg-leads-kpis strong{font-size:14px}
+
+/* Kohort bulanan */
+.ltc-status{margin:-4px 0 12px;font-size:12px;color:var(--lt-mut)}
+.ltc-t td{position:relative;vertical-align:middle}
+.ltc-t td small{color:var(--lt-mut);font-size:10.5px;margin-left:3px}
+.ltc-t td.muted{color:var(--lt-mut)}
+.ltc-bar{position:absolute;left:10px;bottom:5px;height:3px;width:calc(var(--w) * .8);max-width:80%;background:#b5742c;border-radius:3px;opacity:.55}
+.ltc-ch td{padding:0 10px 12px!important;border-bottom:1px solid var(--lt-line)}
+.ltc-t tr:not(.ltc-ch) td{border-bottom:0}
+.ltc-ch span{display:inline-block;margin:0 6px 4px 0;font-size:11px;background:rgba(181,116,44,.1);color:#6b4a2b;padding:3px 9px;border-radius:999px}
+.ltc-imp{margin-top:12px;border:1px dashed var(--lt-line);border-radius:12px;padding:10px 12px}
+.ltc-imp summary{cursor:pointer;font-weight:800;font-size:12.5px;color:var(--lt-acc)}
+.ltc-imp p{font-size:12px;color:var(--lt-mut);margin:8px 0}
+.ltc-imp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ltc-go:not(:disabled){background:#5b3519;color:#fff;border-color:#5b3519}
+.ltc-go:disabled{opacity:.5;cursor:not-allowed}
+.ltc-info{margin-top:8px;font-size:12px;color:var(--lt-ink);line-height:1.6}
+.ltc-part{color:#c0772b!important;font-size:10px!important;margin:0!important}

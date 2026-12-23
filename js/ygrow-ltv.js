@@ -98,6 +98,7 @@
     return { E, N, O, U, R, rep, repRate: N ? rep / N * 100 : 0, ltvRev, ordersPer, unitsPer, costPer, cogsPer, ltvProfit, ratio, buckets, gap };
   }
   window.ygLtvSummary = () => (orders ? calc() : null);
+  window.ygLtvSettings = () => eff();
 
   /* ---------- simulasi ikut contoh: 1 kotak setiap order ---------- */
   function sim(E) {
@@ -279,4 +280,205 @@
   setInterval(() => { const n = yg().length; if (n !== lastLen) { lastLen = n; if (orders) paint(); } }, 1500);
   fillForm();
   if (view.classList.contains('active') || document.getElementById('view-ygrowhub')?.classList.contains('active')) load();
+})();
+
+/* =========================================================
+   KOHORT BULANAN — order YGROW ikut bulan mula beli
+   Data: meta/ygrowOrders_YYYY-MM {orders:[{p,d,b,a,c,k}]}, meta/ygrowLastSeen {last:{phone:'YYYY-MM-DD'}}
+   + order YGROW dalam buyerCrm.
+   ========================================================= */
+(() => {
+  'use strict';
+  const box = document.getElementById('ltv-cohort');
+  if (!box) return;
+  const $ = id => document.getElementById('ltc-' + id);
+  const MON = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+  const ml = m => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4);
+  const addM = (m, n) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + String(mo + 1).padStart(2, '0'); };
+  const rm = n => 'RM ' + (Number(n) || 0).toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+  const isYg = p => /ygrow|ygf|y-grow|y grow/i.test(String(p || ''));
+  const normP = p => { let s = String(p || '').replace(/\D/g, ''); if (s.startsWith('0')) s = '6' + s; return s; };
+  let monthsDocs = {}, lastSeen = {}, crmOrders = [], loaded = false, loading = false, err = '', pending = null;
+
+  function boxes(p) {
+    let t = 0;
+    for (const part of String(p).split(/,\s*(?=[A-Z][A-Z ]* - )/)) {
+      if (!isYg(part)) continue;
+      const m = part.match(/(\d+)\s*(kotak|box)/i); let n = m ? +m[1] : 1;
+      if (/free\s*1\s*box/i.test(part)) n += 1;
+      const q = part.trim().match(/x\s*(\d+)\s*$/i); n *= q ? +q[1] : 1;
+      t += n;
+    }
+    return t || 1;
+  }
+  function chan(p, src) {
+    const s = String(p).toUpperCase().trim();
+    if (/^CHATBOT|ESKOBOT/.test(s)) return 'Chatbot';
+    if (/^KUASA/.test(s)) return 'Kuasa / CRM';
+    if (/^(WEBSITE|ECOMMERCE)/.test(s)) return 'Website / Ecom';
+    const c = String(src || '').toLowerCase();
+    if (c === 'shopee') return 'Shopee'; if (c === 'tiktok') return 'TikTok'; if (c === 'woo') return 'Website / Ecom';
+    return 'Lain-lain';
+  }
+  function toDate(v) {
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (typeof v === 'number' && window.XLSX) { const p = XLSX.SSF.parse_date_code(v); return p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); }
+    const s = String(v || '').trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); }
+    return '';
+  }
+  const okey = o => o.p + '|' + o.d + '|' + o.b + '|' + (o.k || '').slice(0, 40);
+
+  async function load(force) {
+    if (loading || (loaded && !force)) return;
+    if (typeof db === 'undefined' || typeof auth === 'undefined' || !auth.currentUser) { setTimeout(() => load(force), 800); return; }
+    loading = true; err = ''; paint();
+    try {
+      const idx = await db.collection('meta').doc('ygrowOrdersIndex').get();
+      const months = idx.exists ? (idx.data().months || []) : [];
+      monthsDocs = {};
+      await Promise.all(months.map(async m => { const d = await db.collection('meta').doc('ygrowOrders_' + m).get(); if (d.exists) monthsDocs[m] = d.data().orders || []; }));
+      const ls = await db.collection('meta').doc('ygrowLastSeen').get();
+      lastSeen = ls.exists ? (ls.data().last || {}) : {};
+      const s = await db.collection('buyerCrm').where('product', '==', 'Susu YGROW Formula').get();
+      crmOrders = s.docs.map(x => x.data()).filter(r => r.phone && r.date).map(r => ({ p: normP(r.phone), d: String(r.date).slice(0, 10), b: +r.qty || 1, a: +r.amount || 0, c: chan(r.rawProduct || 'KUASA'), k: r.rawProduct || '' }));
+      loaded = true;
+    } catch (e) { err = e.message || String(e); }
+    loading = false; paint();
+  }
+
+  function allOrders() {
+    const seen = new Set(), out = [];
+    const day = new Map();
+    for (const o of [...Object.values(monthsDocs).flat(), ...crmOrders]) {
+      const k = o.p + '|' + o.d + '|' + o.b;
+      if (seen.has(k)) continue; seen.add(k); out.push(o);
+    }
+    return out;
+  }
+
+  function cohorts() {
+    const E = typeof window.ygLtvSettings === 'function' ? window.ygLtvSettings() : { price: 97, cpp: 95, crm: 24.29, cogs: 0 };
+    const orders = allOrders();
+    const dataMonths = new Set(Object.keys(monthsDocs).filter(m => (monthsDocs[m] || []).length));
+    const by = new Map();
+    for (const o of orders) { if (!by.has(o.p)) by.set(o.p, []); by.get(o.p).push(o); }
+    const first = new Map();
+    for (const [p, l] of by) first.set(p, l.reduce((a, o) => o.d < a ? o.d : a, '9999').slice(0, 7));
+    const nowM = new Date().toISOString().slice(0, 7);
+    const cms = [...new Set(first.values())].filter(m => dataMonths.has(m)).sort();
+    return { E, dataMonths, rows: cms.map(cm => {
+      const coh = [...first].filter(([, m]) => m === cm).map(([p]) => p);
+      const offs = [1, 2, 3].map(k => {
+        const mk = addM(cm, k);
+        if (mk > nowM) return null;
+        const exact = new Set(coh.filter(p => by.get(p).some(o => o.d.slice(0, 7) === mk)));
+        let extra = 0;
+        for (const p of coh) if (!exact.has(p) && String(lastSeen[p] || '').slice(0, 7) === mk) extra++;
+        return { mk, n: exact.size + extra, min: !dataMonths.has(mk) || extra > 0 };
+      });
+      let rev = 0, bx = 0, repOrders = 0, est = false; const ch = {};
+      const rep = coh.filter(p => by.get(p).some(o => o.d.slice(0, 7) > cm) || String(lastSeen[p] || '').slice(0, 7) > cm);
+      for (const p of coh) {
+        const l = by.get(p);
+        for (const o of l) { bx += o.b; rev += o.a > 0 ? o.a : o.b * E.price; if (!(o.a > 0)) est = true; if (o.d.slice(0, 7) > cm) { repOrders++; ch[o.c] = (ch[o.c] || 0) + 1; } }
+        const lm = String(lastSeen[p] || '').slice(0, 7);
+        if (lm > cm && !l.some(o => o.d.slice(0, 7) === lm)) { bx += 1; rev += E.price; repOrders++; est = true; ch['Tidak diketahui'] = (ch['Tidak diketahui'] || 0) + 1; }
+      }
+      const n = coh.length || 1;
+      const ltv = rev / n - E.cpp - repOrders / n * E.crm - bx / n * E.cogs;
+      return { cm, n: coh.length, offs, rep: rep.length, bx: bx / n, rev: rev / n, ltv, est, ch, repOrders };
+    }) };
+  }
+
+  function paint() {
+    const v = document.getElementById('view-ygrowltv');
+    if (!v || !v.classList.contains('active')) return;
+    const st = $('status'), body = $('table');
+    if (err) { body.innerHTML = '<div class="ltv-empty err">Data kohort tidak dapat dibaca: ' + esc(err) + '</div>'; return; }
+    if (!loaded) { body.innerHTML = '<div class="ltv-empty">Memuatkan data kohort…</div>'; return; }
+    const ms = Object.keys(monthsDocs).sort();
+    st.innerHTML = (ms.length ? 'Data order: ' + ms.map(m => `<b>${ml(m)}</b> (${monthsDocs[m].length})`).join(' · ') : 'Belum ada fail order diimport') + ` · Order CRM (Buyer CRM): <b>${crmOrders.length}</b> · Tarikh beli terakhir: <b>${Object.keys(lastSeen).length}</b> pelanggan`;
+    const C = cohorts();
+    if (!C.rows.length) { body.innerHTML = '<div class="ltv-empty">Import fail order YGROW (contoh DATABASE CRM 09.2026) untuk lihat kohort.</div>'; return; }
+    const cell = (o, n) => o == null ? '<td class="mono muted">—</td>' : `<td class="mono"><b>${o.min ? '≥' : ''}${o.n}</b> <small>${(n ? o.n / n * 100 : 0).toFixed(1)}%</small><i class="ltc-bar" style="--w:${Math.min(100, n ? o.n / n * 100 * 2 : 0)}%"></i></td>`;
+    body.innerHTML = `<div class="ltv-tbl"><table class="ltc-t"><thead><tr><th>Bulan mula beli</th><th>Pelanggan baru</th><th>Repeat bulan +1</th><th>Bulan +2</th><th>Bulan +3</th><th>Pernah repeat</th><th>Kotak / pelanggan</th><th>Hasil / pelanggan</th><th>LTV / pelanggan</th></tr></thead><tbody>
+      ${C.rows.map(r => `<tr><td><b>${ml(r.cm)}</b>${(monthsDocs[r.cm] || []).length < 100 ? '<br><small class="ltc-part">data bulan ini separa</small>' : ''}</td><td class="mono"><b>${r.n}</b></td>${r.offs.map(o => cell(o, r.n)).join('')}<td class="mono"><b>${r.rep}</b> <small>${(r.n ? r.rep / r.n * 100 : 0).toFixed(1)}%</small></td><td class="mono">${r.bx.toFixed(2)}</td><td class="mono">${r.est ? '±' : ''}${rm(r.rev)}</td><td class="mono ${r.ltv >= 0 ? 'pos' : 'neg'}"><b>${r.est ? '±' : ''}${rm(r.ltv)}</b></td></tr>
+        <tr class="ltc-ch"><td></td><td colspan="8">Saluran repeat: ${Object.entries(r.ch).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`).join('') || '<span>Belum ada repeat</span>'}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="ltv-foot"><b>≥</b> = angka minimum: bulan itu tiada fail order, jadi dikira dari tarikh beli terakhir pelanggan sahaja. <b>±</b> = hasil dianggar guna harga sekotak (${rm(C.E.price)}) bila jumlah RM order tiada. LTV = hasil − CPP ${rm(C.E.cpp)} − repeat × kos CRM ${'RM ' + (+C.E.crm).toFixed(2)}${C.E.cogs ? ' − kotak × kos produk' : ''}.</p>`;
+  }
+
+  /* ---------- import fail ---------- */
+  async function xlsx() {
+    if (window.XLSX) return;
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = res; s.onerror = () => rej(Error('Gagal muat pembaca Excel')); document.head.appendChild(s); });
+  }
+  async function preview() {
+    const files = [...$('file').files]; pending = null; $('save').disabled = true;
+    if (!files.length) { $('info').textContent = 'Pilih fail dahulu.'; return; }
+    $('info').textContent = 'Membaca fail…';
+    try {
+      await xlsx();
+      const orders = [], last = {}; let masked = 0, total = 0;
+      for (const f of files) {
+        const book = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+        for (const sn of book.SheetNames) {
+          for (const x of XLSX.utils.sheet_to_json(book.Sheets[sn], { defval: '' })) {
+            const z = {}; for (const [k, v] of Object.entries(x)) z[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = v;
+            const ph = z.nombortelefon || z.phonenumber || z.notelefon || z.telefon || z.phone || '';
+            if ('tarikhterakhir' in z && 'jenis' in z) { // fail Gabungan: tarikh beli terakhir
+              if (String(z.jenis).toLowerCase() === 'buyer' && /ygrow/i.test(z.produkkumpulankod || '')) { const d = toDate(z.tarikhterakhir), p = normP(ph); if (p && d && (!last[p] || d > last[p])) last[p] = d; }
+              continue;
+            }
+            const prod = z.produk || z.products || z.product || '';
+            if (!isYg(prod)) continue;
+            total++;
+            if (String(ph).includes('*')) { masked++; continue; }
+            const d = toDate(z.orderdate || z.tarikhorderdis || z.tarikhorder || z.tarikh || z.date), p = normP(ph);
+            if (!p || !d) continue;
+            orders.push({ p, d, b: boxes(prod), a: 0, c: chan(prod, z.channelsource || z.channel), k: String(prod).slice(0, 120) });
+          }
+        }
+      }
+      const byM = {}; for (const o of orders) (byM[o.d.slice(0, 7)] ||= []).push(o);
+      pending = { byM, last };
+      $('info').innerHTML = `Order YGROW dijumpai: <b>${orders.length}</b>` + (masked ? ` · ${masked} order nombor bertopeng (Shopee/TikTok) tidak boleh dipadankan` : '') + `<br>` + Object.keys(byM).sort().map(m => `${ml(m)}: <b>${byM[m].length}</b>`).join(' · ') + (Object.keys(last).length ? ` · Tarikh beli terakhir: <b>${Object.keys(last).length}</b> pelanggan` : '');
+      $('save').disabled = !(orders.length || Object.keys(last).length);
+    } catch (e) { $('info').textContent = 'Ralat: ' + e.message; }
+  }
+  async function save() {
+    if (!pending) return;
+    $('save').disabled = true; $('info').textContent = 'Menyimpan…';
+    try {
+      const idxRef = db.collection('meta').doc('ygrowOrdersIndex');
+      const idx = await idxRef.get(); const months = new Set(idx.exists ? idx.data().months || [] : []);
+      let added = 0;
+      for (const [m, list] of Object.entries(pending.byM)) {
+        const ref = db.collection('meta').doc('ygrowOrders_' + m);
+        const cur = await ref.get(); const ex = cur.exists ? cur.data().orders || [] : [];
+        const seen = new Set(ex.map(okey)); const merged = [...ex];
+        for (const o of list) if (!seen.has(okey(o))) { seen.add(okey(o)); merged.push(o); added++; }
+        await ref.set({ orders: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        months.add(m);
+      }
+      await idxRef.set({ months: [...months].sort(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      if (Object.keys(pending.last).length) {
+        const lref = db.collection('meta').doc('ygrowLastSeen'); const cur = await lref.get(); const L = cur.exists ? cur.data().last || {} : {};
+        for (const [p, d] of Object.entries(pending.last)) if (!L[p] || d > L[p]) L[p] = d;
+        await lref.set({ last: L, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      }
+      $('info').innerHTML = `Siap. <b>${added}</b> order baru disimpan (yang sama tidak diulang).`;
+      pending = null; $('file').value = '';
+      await load(true);
+    } catch (e) { $('info').textContent = 'Gagal simpan: ' + e.message; $('save').disabled = false; }
+  }
+  $('preview').addEventListener('click', preview);
+  $('save').addEventListener('click', save);
+  $('file').addEventListener('change', () => { pending = null; $('save').disabled = true; $('info').textContent = ''; });
+  document.addEventListener('click', e => { if (e.target.closest('[data-view="ygrowltv"]')) setTimeout(() => { load(); paint(); }, 80); });
+  document.getElementById('view-ygrowltv').addEventListener('input', () => setTimeout(paint, 30));
+  if (document.getElementById('view-ygrowltv')?.classList.contains('active')) load();
 })();
