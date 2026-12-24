@@ -435,7 +435,7 @@
     $('info').textContent = 'Membaca fail…';
     try {
       await xlsx();
-      const orders = [], last = {}; let masked = 0, total = 0;
+      const orders = [], last = {}; let masked = 0, total = 0, tests = 0;
       for (const f of files) {
         const book = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
         for (const sn of book.SheetNames) {
@@ -449,6 +449,7 @@
             const prod = z.produk || z.products || z.product || '';
             if (!isYg(prod)) continue;
             total++;
+            if (/^\s*test/i.test(String(z.nama || z.customername || ''))) { tests++; continue; }
             if (String(ph).includes('*')) { masked++; continue; }
             const d = toDate(z.orderdate || z.tarikhorderdis || z.tarikhorder || z.tarikh || z.date), p = normP(ph);
             if (!p || !d) continue;
@@ -458,7 +459,7 @@
       }
       const byM = {}; for (const o of orders) (byM[o.d.slice(0, 7)] ||= []).push(o);
       pending = { byM, last };
-      $('info').innerHTML = `Order YGROW dijumpai: <b>${orders.length}</b>` + (masked ? ` · ${masked} order nombor bertopeng (Shopee/TikTok) tidak boleh dipadankan` : '') + `<br>` + Object.keys(byM).sort().map(m => `${ml(m)}: <b>${byM[m].length}</b>`).join(' · ') + (Object.keys(last).length ? ` · Tarikh beli terakhir: <b>${Object.keys(last).length}</b> pelanggan` : '');
+      $('info').innerHTML = `Order YGROW dijumpai: <b>${orders.length}</b>` + (masked ? ` · ${masked} order nombor bertopeng (Shopee/TikTok) tidak boleh dipadankan` : '') + (tests ? ` · ${tests} order ujian (nama "test") dilangkau` : '') + `<br>` + Object.keys(byM).sort().map(m => `${ml(m)}: <b>${byM[m].length}</b>`).join(' · ') + (Object.keys(last).length ? ` · Tarikh beli terakhir: <b>${Object.keys(last).length}</b> pelanggan` : '');
       $('save').disabled = !(orders.length || Object.keys(last).length);
     } catch (e) { $('info').textContent = 'Ralat: ' + e.message; }
   }
